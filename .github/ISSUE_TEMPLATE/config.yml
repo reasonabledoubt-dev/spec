@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussions
+    url: https://github.com/reasonabledoubt-dev/spec/discussions
+    about: Open-ended questions and ideas.
+  - name: Message the editor on LinkedIn
+    url: https://www.linkedin.com/in/velmurugankandasamy
+    about: For private feedback, or if you're not on GitHub.

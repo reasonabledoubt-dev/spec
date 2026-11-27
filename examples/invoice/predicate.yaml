@@ -1,0 +1,18 @@
+# Reasonable Doubt v0.1 example predicate. All values are samples.
+predicates:
+  - id: invoice_matches_po
+    owner: "Controller, Accounts Payable"
+    question: "Does the invoice describe the work in the purchase order?"
+    options:
+      yes: "The invoice line describes the same goods or services as the PO."
+      no: "The invoice describes different, extra, or unrelated work."
+    inputs: [invoice_line, po_description]   # the engine sees only these
+    engine: decision_model
+    model_version: "jev-1.13"                 # pinned; "latest" is rejected
+    costs:
+      currency: USD
+      false_yes: 4800   # expected loss when a mismatched invoice is paid
+      false_no: 150     # late fee and vendor friction when a valid one is held
+      review: 25        # one reviewer answering one question
+    segments: [vendor_category, language]
+    # derived: yes at p >= 0.995 (1 - 25/4800), no at p <= 0.167 (25/150)

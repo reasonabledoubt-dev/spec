@@ -1,0 +1,29 @@
+name: We'd use this (or tried it)
+description: Tell us where Reasonable Doubt would fit in your organization, or what happened when you tried it.
+title: "[Use case] "
+labels: [use-case]
+body:
+  - type: markdown
+    attributes:
+      value: Share only what you're comfortable making public. You can also message the editor privately on LinkedIn.
+  - type: input
+    id: role
+    attributes:
+      label: Your role
+      placeholder: "Controller, AI platform lead, auditor"
+  - type: textarea
+    id: decision
+    attributes:
+      label: Which decision?
+      description: The payment, approval or other action you'd put behind a Reasonable Doubt gate.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How is it controlled today?
+      description: Rules, reviews or glue code you use now, and who is accountable when an agent gets it wrong.
+  - type: textarea
+    id: blockers
+    attributes:
+      label: What would get in the way?

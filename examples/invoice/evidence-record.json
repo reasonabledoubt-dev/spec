@@ -1,0 +1,38 @@
+{
+  "spec": "reasonabledoubt.dev/v0.1",
+  "decision_id": "dec_01JDX8K2",
+  "time": "2026-11-26T15:04:11Z",
+  "action": "pay_invoice",
+  "policy": { "id": "ap-payments", "version": "2026-11-20.3", "hash": "sha256:sample-policy-hash" },
+  "facts": {
+    "amount_within_po": { "value": true, "source": "erp" },
+    "vendor_on_hold": { "value": false, "source": "erp" },
+    "bank_changed_last_30_days": { "value": false, "source": "erp" }
+  },
+  "predicates": [
+    {
+      "id": "invoice_matches_po",
+      "fingerprint": "sha256:sample-predicate-fingerprint",
+      "engine": "decision_model",
+      "model_version": "jev-1.13",
+      "inputs_hash": "sha256:sample-inputs-hash",
+      "p": 0.87,
+      "thresholds": { "yes": 0.995, "no": 0.167 },
+      "segment": "it_services/en",
+      "band": "unsure"
+    }
+  ],
+  "readings": [
+    { "assume": { "invoice_matches_po": true }, "outcome": "permit" },
+    { "assume": { "invoice_matches_po": false }, "outcome": "deny" }
+  ],
+  "escalation": {
+    "question": "invoice_matches_po",
+    "reviewer": "ap.manager@example.com",
+    "answer": "yes",
+    "answered_at": "2026-11-26T15:31:40Z"
+  },
+  "outcome": "permit",
+  "prev_hash": "sha256:sample-previous-record-hash",
+  "record_hash": "sha256:sample-record-hash"
+}

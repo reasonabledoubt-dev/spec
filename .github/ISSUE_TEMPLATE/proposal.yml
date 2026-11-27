@@ -1,0 +1,26 @@
+name: Proposal
+description: Suggest a change to the spec.
+title: "[Proposal] "
+labels: [proposal]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      placeholder: "6 Resolution"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong with the current text, in a real deployment if possible?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: The text or rule you would suggest instead.
+    validations:
+      required: true
