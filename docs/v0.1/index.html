@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasonable Doubt v0.1</title>
+<meta name="description" content="Reasonable Doubt v0.1 draft: semantic predicates, cost-priced thresholds, resolution, escalation, evidence records and conformance.">
+<link rel="alternate" type="text/markdown" href="spec.md" title="Reasonable Doubt v0.1 (Markdown)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<nav class="top" aria-label="Main">
+  <a class="mark" href="../">Reasonable Doubt <span class="ver">v0.1 draft</span></a>
+  <a href="./">Spec</a>
+  <a href="../#playground" class="hide">Playground</a>
+  <a href="https://github.com/reasonabledoubt-dev/spec">GitHub</a>
+</nav>
+
+<div class="docs">
+  <aside class="side">
+    <h4>On this page</h4>
+    <nav aria-label="Sections">
+<a href="#scope">1 Scope</a>
+<a href="#terms">2 Terms</a>
+<a href="#architecture">3 Reference architecture</a>
+<a href="#predicates">4 Predicates</a>
+<a href="#thresholds">5 Thresholds</a>
+<a href="#resolution">6 Resolution</a>
+<a href="#escalation">7 Escalation</a>
+<a href="#evidence">8 Evidence record</a>
+<a href="#conformance">9 Conformance</a>
+<a href="#security">10 Security</a>
+<a href="#example">11 Worked example</a>
+<a href="#issues">12 Open issues</a>
+<a href="#related">13 Related work</a>
+    </nav>
+    <div class="acts">
+      <a href="spec.md">Read as Markdown</a>
+      <button type="button" id="copy-ai">Copy for your AI</button>
+      <a href="https://github.com/reasonabledoubt-dev/spec/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/reasonabledoubt-dev/spec/issues/new/choose">Give feedback</a>
+    </div>
+  </aside>
+
+  <main class="doc" id="main">
+    <h1>Reasonable Doubt v0.1</h1>
+    <p class="abstract">An open spec for the judgment calls inside business policy. Hard facts come from systems of record, one scoped question goes to a model, and the costs a policy owner sets decide when to act, refuse, or ask a person one specific question. A person is asked only when doubt would change the outcome.</p>
+    <div class="meta">
+      <span>Status</span><b>Draft</b>
+      <span>Published</span><b>2026-11-26</b>
+      <span>This version</span><b>reasonabledoubt.dev/v0.1/</b>
+      <span>Editor</span><b><a href="https://www.linkedin.com/in/velmurugankandasamy">Velmurugan Kandasamy</a></b>
+      <span>Source</span><b><a href="https://github.com/reasonabledoubt-dev/spec/blob/main/spec/v0.1.md">spec/v0.1.md</a></b>
+      <span>License</span><b>CC BY 4.0 (text), Apache 2.0 (code)</b>
+    </div>
+
+<section class="s" id="scope"><h2><span class="num">1</span>Scope<a class="anchor" href="#scope" aria-label="Link to Scope">#</a></h2>
+<p>Policy engines such as Cedar and OPA check amounts, dates and roles well, but they cannot answer a question that needs judgment, such as "does this invoice describe the work in the purchase order?" Decision models can answer that question with a probability, then stop: thresholds, escalation and audit are left to each customer. Teams fill the gap with untested glue that the policy owner cannot read.</p>
+<p>This spec defines the missing layer: how a judgment call is declared, how its answer becomes a fact, when a person must be asked, and what is recorded so any decision can be replayed.</p>
+<p><b>In scope:</b> semantic predicates, cost-priced thresholds, qualification, resolution of uncertain facts, escalation, the evidence record and conformance.</p>
+<p><b>Not in scope:</b> the rule language (use Cedar, OPA or similar), the model or vendor that answers predicates, agent identity, and turning policy documents into rules automatically. Reasonable Doubt sits beside a policy engine; it does not replace one.</p>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%201%20Scope%3A%20&amp;section=1%20Scope">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="terms"><h2><span class="num">2</span>Terms<a class="anchor" href="#terms" aria-label="Link to Terms">#</a></h2>
+<p class="conv"><b>Conventions.</b> The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" in this document are to be interpreted as described in BCP 14 (<a href="https://www.rfc-editor.org/rfc/rfc2119">RFC 2119</a>, <a href="https://www.rfc-editor.org/rfc/rfc8174">RFC 8174</a>) when, and only when, they appear in all capitals, as shown here.</p>
+<table class="stack"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>Owner</b></td><td>The person accountable for a policy, typically a controller or a finance, legal or risk lead. The owner sets costs; engineers do not.</td></tr>
+<tr><td><b>Gate</b></td><td>The enforcement point in front of a system of record, such as a payments, ERP or HR API. Every agent passes through it, whoever built the agent. An implementation that conforms to this spec is a Reasonable Doubt gate.</td></tr>
+<tr><td><b>Predicate</b></td><td>One yes/no question that needs judgment, with declared inputs, an engine, a pinned model version and costs.</td></tr>
+<tr><td><b>Engine</b></td><td>Anything that answers a predicate with a probability <code>p</code> that the answer is yes: a decision model, a classifier or an LLM behind an adapter.</td></tr>
+<tr><td><b>Band</b></td><td>The value a predicate's answer becomes: <code>yes</code>, <code>no</code> or <code>unsure</code>.</td></tr>
+<tr><td><b>Fact</b></td><td>A yes/no value the policy reads. Facts come from systems of record, from predicate bands, or from a reviewer's answer. Nothing the agent says is a fact.</td></tr>
+<tr><td><b>Outcome</b></td><td><code>permit</code>, <code>deny</code> or <code>indeterminate</code>. Indeterminate means a person is asked.</td></tr>
+<tr><td><b>Evidence record</b></td><td>One append-only, hash-chained record per decision, sufficient to replay it.</td></tr>
+</tbody></table>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%202%20Terms%3A%20&amp;section=2%20Terms">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="architecture"><h2><span class="num">3</span>Reference architecture<a class="anchor" href="#architecture" aria-label="Link to Reference architecture">#</a></h2>
+<p>The gate sits in front of the system of record, so every agent passes through it, whoever built the agent. The owner configures it offline; nothing the agent says is treated as a fact.</p>
+<div class="arch" role="img" aria-label="An agent proposes an action to the gate. The gate holds predicates, an engine adapter, a resolver and an evidence log. It reads facts from the system of record and performs permitted actions there, asks an engine one scoped question, and asks a reviewer one question when doubt changes the outcome. The owner sets the predicate spec, the policy, and costs and calibration offline.">
+  <div class="a-agent node"><b>Agent</b><span>Any vendor or in‑house</span></div>
+  <div class="a-c1 conn"><span class="h">proposes action →</span><span class="v">↓ proposes action</span></div>
+  <div class="a-gate">
+    <div class="gt">Reasonable Doubt gate</div>
+    <div class="gin">
+      <div class="part"><b>Predicates</b><span>Scoped inputs, pinned model</span></div>
+      <div class="part"><b>Engine adapter</b><span>Any engine, one shape of answer</span></div>
+      <div class="part"><b>Resolver</b><span>Bands, then both readings</span></div>
+      <div class="part"><b>Evidence log</b><span>Chained and replayable</span></div>
+    </div>
+  </div>
+  <div class="a-c2 conn"><span class="h">⇄ facts in, permitted action out</span><span class="v">↕ facts in, permitted action out</span></div>
+  <div class="a-sor node"><b>System of record</b><span>ERP, payments or HR API</span></div>
+  <div class="a-c3 conn"><span class="h">⇄ scoped question, p</span><span class="v">↕ scoped question, p</span></div>
+  <div class="a-eng node"><b>Engine</b><span>Decision model, classifier or LLM</span></div>
+  <div class="a-c4 conn"><span class="h">⇄ one question, answer</span><span class="v">↕ one question, answer</span></div>
+  <div class="a-rev node"><b>Reviewer</b><span>Only when doubt changes the outcome</span></div>
+  <div class="a-own">
+    <div class="ot">Set offline by the owner, then versioned</div>
+    <div class="oin"><span>Predicate spec</span><span>Policy in Cedar or OPA</span><span>Costs and calibration</span></div>
+  </div>
+</div>
+<p class="sample">Roles, not products: any vendor's agent, engine or system of record can fill each box.</p>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%203%20Reference%20architecture%3A%20&amp;section=3%20Reference%20architecture">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="predicates"><h2><span class="num">4</span>Predicates<a class="anchor" href="#predicates" aria-label="Link to Predicates">#</a></h2>
+<p>A predicate is the only place judgment enters a decision. It is short enough for the owner to read and sign off.</p>
+<div class="codebox"><button class="mini" type="button">Copy</button><pre><code>predicates:
+  - id: invoice_matches_po
+    owner: "Controller, Accounts Payable"
+    question: "Does the invoice describe the work in the purchase order?"
+    options:
+      yes: "The invoice line describes the same goods or services as the PO."
+      no: "The invoice describes different, extra, or unrelated work."
+    inputs: [invoice_line, po_description]   # the engine sees only these
+    engine: decision_model
+    model_version: "jev-1.13"                 # pinned; "latest" is rejected
+    costs:
+      false_yes: 4800   # expected loss when a mismatched invoice is paid
+      false_no: 150     # late fee and vendor friction when a valid one is held
+      review: 25        # one reviewer answering one question
+    segments: [vendor_category, language]</code></pre></div>
+<ul>
+<li>A predicate <span class="must">MUST</span> ask exactly one yes/no question, with the meaning of each answer written out.</li>
+<li>It <span class="must">MUST</span> declare its <code>inputs</code>. The gate <span class="must">MUST</span> pass the engine only those fields, taken from the request or systems of record.</li>
+<li>It <span class="must">MUST</span> pin <code>model_version</code>. A floating version such as <code>latest</code> <span class="must">MUST</span> be rejected.</li>
+<li>It <span class="must">MUST</span> state <code>false_yes</code>, <code>false_no</code> and <code>review</code> costs in one currency, set by the owner.</li>
+<li>Any change to the question, options, inputs, engine, model version or costs <span class="must">MUST</span> produce a new predicate fingerprint, recorded in every evidence record that uses it.</li>
+<li>It <span class="must">SHOULD</span> declare <code>segments</code>: the fields across which accuracy is checked separately (section 5).</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%204%20Predicates%3A%20&amp;section=4%20Predicates">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="thresholds"><h2><span class="num">5</span>Thresholds<a class="anchor" href="#thresholds" aria-label="Link to Thresholds">#</a></h2>
+<p>Thresholds are not tuned by hand. They follow from the owner's costs, by choosing the action with the lowest expected cost: acting costs <code>(1 − p) × false_yes</code>, refusing costs <code>p × false_no</code>, and asking costs <code>review</code>.</p>
+<div class="formula">yes when p ≥ 1 − review / false_yes<br>no &nbsp;when p ≤ review / false_no<br>otherwise unsure</div>
+<div class="note"><b>Example</b>For the sample invoice predicate this gives yes at <code>p ≥ 0.995</code> and no at <code>p ≤ 0.17</code>. Money leaving the company makes the yes line strict; a cheap review widens the unsure band.</div>
+<p>When review is expensive relative to the other costs, the two lines cross and there is no unsure band. The implementation <span class="must">MUST</span> then use the single line <code>p ≥ false_yes / (false_yes + false_no)</code> for yes, and no otherwise. The "Small refund" preset in the <a href="../#playground">playground</a> shows this case.</p>
+<h3>Qualification</h3>
+<ul>
+<li>The formula assumes <code>p</code> is calibrated. Before a predicate decides without review, its thresholds <span class="must">MUST</span> be checked on labeled history, separately for each declared segment.</li>
+<li>A segment qualifies when the upper confidence bound on its observed false-yes rate, at the confidence the owner declares (95% by default), is no higher than the rate the costs imply. The same applies to false-no.</li>
+<li>A segment that fails, or has too few labels, <span class="must">MUST</span> treat every answer as <code>unsure</code> until it qualifies.</li>
+<li>Changing <code>model_version</code> <span class="must">MUST</span> trigger requalification before the new version decides.</li>
+<li>Implementations <span class="must">SHOULD</span> send a random sample of auto-decided cases to review. Without it, only escalated cases are ever labeled, and drift in auto-decisions stays invisible.</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%205%20Thresholds%3A%20&amp;section=5%20Thresholds">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="resolution"><h2><span class="num">6</span>Resolution<a class="anchor" href="#resolution" aria-label="Link to Resolution">#</a></h2>
+<div class="note"><b>Why</b>The policy itself stays an ordinary Cedar or OPA policy over plain yes/no facts. Judgment is recorded as facts before the policy runs, so the policy is a pure function and every decision can be replayed exactly.</div>
+<ol>
+<li>The gate builds deterministic facts from systems of record. It <span class="must">MUST NOT</span> treat anything the agent says as a fact.</li>
+<li>For each predicate the policy references, the gate asks the engine and turns <code>p</code> into a band using the predicate's thresholds and qualification state.</li>
+<li>An engine error, timeout or malformed answer <span class="must">MUST</span> become <code>unsure</code>. It <span class="must">MUST NOT</span> become <code>yes</code>.</li>
+<li>The resolver evaluates the policy under every combination of values for the unsure facts.</li>
+<li>If every combination gives the same outcome, that is the outcome, and no person is asked.</li>
+<li>If the combinations differ, the outcome is <code>indeterminate</code>. The gate escalates the unsure predicates whose value changes the outcome, and only those.</li>
+</ol>
+<p>With <code>k</code> unsure facts the resolver runs at most <code>2^k</code> evaluations. Implementations <span class="must">MAY</span> cap <code>k</code>; beyond the cap the outcome <span class="must">MUST</span> be <code>indeterminate</code>.</p>
+<p>When the outcome is <code>deny</code>, the gate <span class="must">SHOULD</span> return reason codes and the predicate ids involved, so the agent can stop or change course. It <span class="must">SHOULD NOT</span> return probabilities or thresholds, which would let an agent probe the lines.</p>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%206%20Resolution%3A%20&amp;section=6%20Resolution">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="escalation"><h2><span class="num">7</span>Escalation<a class="anchor" href="#escalation" aria-label="Link to Escalation">#</a></h2>
+<p>A reviewer answers one question, not the whole case.</p>
+<ul>
+<li>The reviewer <span class="must">MUST</span> receive the predicate's question, its options, the declared inputs side by side and the model's <code>p</code>, and nothing the agent wrote beyond those inputs.</li>
+<li>The answer <span class="must">MUST</span> be recorded as a fact with the reviewer's identity and time, then the policy <span class="must">MUST</span> be evaluated again with it.</li>
+<li>Each escalation <span class="must">MUST</span> have a deadline set by the owner. An unanswered escalation <span class="must">MUST</span> resolve to <code>deny</code> or a held state, never to <code>permit</code>.</li>
+<li>Reviewer answers <span class="must">SHOULD</span> become labeled examples for the next qualification run.</li>
+<li>Implementations <span class="must">SHOULD</span> track reviewers' agreement with later audits, so a reviewer who approves everything shows up.</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%207%20Escalation%3A%20&amp;section=7%20Escalation">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="evidence"><h2><span class="num">8</span>Evidence record<a class="anchor" href="#evidence" aria-label="Link to Evidence record">#</a></h2>
+<p>Each decision writes one record. Records are append-only and chained: each holds the hash of the one before it.</p>
+<div class="codebox"><button class="mini" type="button">Copy</button><pre><code>{
+  "spec": "reasonabledoubt.dev/v0.1",
+  "decision_id": "dec_01JDX8K2",
+  "time": "2026-11-26T15:04:11Z",
+  "action": "pay_invoice",
+  "policy": { "id": "ap-payments", "version": "2026-11-20.3", "hash": "sha256:4be1…" },
+  "facts": {
+    "amount_within_po": { "value": true,  "source": "erp" },
+    "vendor_on_hold":    { "value": false, "source": "erp" },
+    "bank_changed_last_30_days": { "value": false, "source": "erp" }
+  },
+  "predicates": [{
+    "id": "invoice_matches_po", "fingerprint": "sha256:91c0…",
+    "engine": "decision_model", "model_version": "jev-1.13",
+    "inputs_hash": "sha256:7a2d…", "p": 0.87,
+    "thresholds": { "yes": 0.995, "no": 0.167 }, "segment": "it_services/en",
+    "band": "unsure"
+  }],
+  "readings": [
+    { "assume": { "invoice_matches_po": true },  "outcome": "permit" },
+    { "assume": { "invoice_matches_po": false }, "outcome": "deny" }
+  ],
+  "escalation": { "question": "invoice_matches_po", "reviewer": "ap.manager@example.com",
+                  "answer": "yes", "answered_at": "2026-11-26T15:31:40Z" },
+  "outcome": "permit",
+  "prev_hash": "sha256:e03f…",
+  "record_hash": "sha256:b58a…"
+}</code></pre></div>
+<ul>
+<li><code>record_hash</code> <span class="must">MUST</span> be the SHA-256 of the record without that field, serialized with <a href="https://www.rfc-editor.org/rfc/rfc8785">JSON Canonicalization (RFC 8785)</a>.</li>
+<li>Replaying a record <span class="must">MUST</span> reproduce its outcome from the recorded facts, bands and answers alone, with no engine call.</li>
+<li>Raw inputs <span class="must">MAY</span> be stored hashed only, to limit personal data in the log.</li>
+<li>Records <span class="must">SHOULD</span> be exportable to the <a href="https://datatracker.ietf.org/doc/html/draft-wang-jep-judgment-event-protocol-05">Judgment Event Protocol</a> format, so they fit existing decision logs.</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%208%20Evidence%20record%3A%20&amp;section=8%20Evidence%20record">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="conformance"><h2><span class="num">9</span>Conformance<a class="anchor" href="#conformance" aria-label="Link to Conformance">#</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>An implementation must</th></tr></thead><tbody>
+<tr><td><b>Core</b></td><td>Validate predicates (section 4), derive thresholds from costs (section 5), resolve with fail-closed bands and both readings (section 6), and write replayable, chained evidence (section 8).</td></tr>
+<tr><td><b>Qualified</b></td><td>Everything in Core, plus per-segment qualification and requalification on model change, random audit sampling, and the full escalation rules in section 7.</td></tr>
+</tbody></table>
+<p>Only a Qualified implementation should be allowed to decide without review on actions that move money. A conformance test suite will accompany v0.2.</p>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%209%20Conformance%3A%20&amp;section=9%20Conformance">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="security"><h2><span class="num">10</span>Security<a class="anchor" href="#security" aria-label="Link to Security">#</a></h2>
+<div class="note"><b>Note</b>Calibration measures honest error. It does not stop an attacker. An invoice line can carry text written to steer the model toward yes.</div>
+<ul>
+<li>Scoped inputs limit what an attacker can reach, but the declared inputs themselves may be hostile. Every predicate that can lead to <code>permit</code> on a money-moving action <span class="must">SHOULD</span> have an adversarial test set, run at qualification.</li>
+<li>The strongest controls belong in deterministic rules. A <code>forbid</code> rule over system-of-record facts, such as a recent bank change, cannot be overturned by any model answer or reviewer.</li>
+<li>The gate is only effective if agents cannot reach the system of record around it. Deployment guidance will cover routing at the API gateway or the system of record itself.</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2010%20Security%3A%20&amp;section=10%20Security">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="example"><h2><span class="num">11</span>Worked example<a class="anchor" href="#example" aria-label="Link to Worked example">#</a></h2>
+<p>An accounts payable agent wants to pay invoice INV-2291 from Northwind IT: $48,000 for "Q3 cloud migration support," against PO-881, which says "Q3 migration consulting."</p>
+<ol class="steps">
+<li><b>Agent proposes</b><span><code>pay_invoice</code> to the payments API. It never reaches the bank directly.</span></li>
+<li><b>Gate collects facts</b><span>From the ERP: $50,000 left on the PO, vendor not on hold, bank details unchanged.</span></li>
+<li><b>One predicate asked</b><span>The engine sees only the invoice line and PO description, and answers p = 0.87.</span></li>
+<li><b>Band: unsure</b><span>0.87 sits between the no line (0.17) and the strict yes line (0.995).</span></li>
+<li class="hot"><b>Readings differ</b><span>Matches: permit. Doesn't match: deny. So a person is asked one question.</span></li>
+<li><b>Reviewer answers</b><span>The AP manager sees both texts side by side and confirms they match. The payment runs, and one record captures it all.</span></li>
+</ol>
+<p>Change one fact and the same flow ends differently. With p = 0.998 it pays with no reviewer. With p = 0.10 it holds and tells the agent why. If the bank details changed last week, both readings deny, so no model answer or reviewer is needed. If the engine times out, a person is asked, never an automatic payment.</p>
+<p class="sample">All names and figures in this example are sample values.</p>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2011%20Worked%20example%3A%20&amp;section=11%20Worked%20example">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="issues"><h2><span class="num">12</span>Open issues<a class="anchor" href="#issues" aria-label="Link to Open issues">#</a></h2>
+<ul>
+<li><b>Cold start.</b> Proving a 0.5% false-yes rate with confidence takes hundreds of labeled cases per segment, and most segments start with none. What is the right bootstrap: review everything for a set period, borrow labels across similar segments, or something else?</li>
+<li><b>Several predicates at once.</b> Per-predicate thresholds ignore how errors combine. Should v0.2 add a joint risk budget per action?</li>
+<li><b>Policy authoring.</b> v0.1 assumes the owner writes predicates and rules with help. How far can drafts from policy documents go before an owner must review them?</li>
+<li><b>Routing.</b> What deployment patterns make it impossible for vendor agents to bypass the gate?</li>
+<li><b>Reviewer quality.</b> How should automation bias in reviewers be measured and corrected?</li>
+</ul>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2012%20Open%20issues%3A%20&amp;section=12%20Open%20issues">Comment on this section on GitHub</a></p></section>
+
+<section class="s" id="related"><h2><span class="num">13</span>Related work<a class="anchor" href="#related" aria-label="Link to Related work">#</a></h2>
+<p>Reasonable Doubt builds on, and aims to work alongside, these efforts.</p>
+<div class="rel">
+<div><a href="https://arxiv.org/pdf/2610.00797">Sapien</a><p>A stateful policy engine for agents whose semantic predicates ask an LLM a scoped yes/no question and can only narrow what a policy permits.</p></div>
+<div><a href="https://arxiv.org/html/2602.16708">Policy compilation for agentic systems</a><p>Deterministic policy enforcement for agents, with semantic checks treated as plain yes/no.</p></div>
+<div><a href="https://arxiv.org/pdf/2604.08588v1">Cost-aware escalation</a><p>Argues agents must weigh calibrated confidence against error costs when deciding to escalate. Section 4 applies the same principle with owner-set costs.</p></div>
+<div><a href="https://datatracker.ietf.org/doc/html/draft-wang-jep-judgment-event-protocol-05">Judgment Event Protocol</a><p>An IETF draft log format for agent decisions. Evidence records should export to it.</p></div>
+<div><a href="https://agentpolicyspecification.github.io">Agent Policy Specification</a><p>A vendor-neutral interception layer between an agent and its model. Complementary: Reasonable Doubt sits at the system of record.</p></div>
+<div><a href="https://lib.rs/crates/assay-core">Assay</a><p>Policy-as-code for agent tool calls, with auditable decisions and replayable evidence, using deterministic gates.</p></div>
+<div><a href="https://www.cedarpolicy.com">Cedar</a> and <a href="https://www.openpolicyagent.org">OPA</a><p>The policy languages Reasonable Doubt expects rules to be written in.</p></div>
+<div><a href="https://docs.rs/crate/agent_control_specification_core/latest">Agent Control Specification</a><p>A deterministic, fail-closed policy decision runtime in Microsoft's Agent Governance Toolkit.</p></div>
+</div>
+<p class="cm"><a href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2013%20Related%20work%3A%20&amp;section=13%20Related%20work">Comment on this section on GitHub</a></p></section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <span>Reasonable Doubt <span class="mono">v0.1 draft</span>. Spec text CC BY 4.0, code Apache 2.0.</span>
+  <span><a href="../">Home</a> · <a href="spec.md">Markdown</a> · <a href="../llms.txt">llms.txt</a> · <a href="https://github.com/reasonabledoubt-dev/spec">GitHub</a></span>
+</div></footer>
+
+<script>
+{
+  const copy=(btn,text)=>{try{navigator.clipboard.writeText(text).then(()=>{const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400)},()=>{btn.textContent='Select to copy'})}catch(e){btn.textContent='Select to copy'}};
+  document.querySelectorAll('.codebox .mini').forEach(b=>b.addEventListener('click',()=>copy(b,b.nextElementSibling.textContent)));
+  const ai=document.getElementById('copy-ai');
+  let md='';
+  fetch('spec.md').then(r=>r.ok?r.text():'').then(t=>{md=t}).catch(()=>{});
+  ai.addEventListener('click',()=>{if(md)copy(ai,md);else ai.textContent='Open the Markdown instead'});
+  document.querySelectorAll('table.stack').forEach(tb=>{const h=[...tb.rows[0].cells].map(c=>c.textContent);[...tb.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+  const links=[...document.querySelectorAll('.side nav a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(s=>s&&io.observe(s));
+}
+</script>
+</body>
+</html>

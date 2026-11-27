@@ -21,7 +21,7 @@ An implementation that conforms to the spec is a **Reasonable Doubt gate**.
 | --- | --- |
 | [`spec/v0.1.md`](spec/v0.1.md) | The spec text, the source of truth |
 | [`examples/invoice/`](examples/invoice/) | The worked example: predicate, Cedar policy and evidence record |
-| [`docs/`](docs/) | The website served at reasonabledoubt.dev |
+| [`docs/`](docs/) | The website: landing page and playground at `/`, the spec at `/v0.1/`, its Markdown at `/v0.1/spec.md`, and `/llms.txt` for AI tools |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes between versions |
 
 ## Feedback

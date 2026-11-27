@@ -3,173 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reasonable Doubt Spec</title>
-<meta name="description" content="Reasonable Doubt v0.1: an open spec for business policies AI agents can be held to. Calibrated judgment, cost-priced thresholds, and escalation only when doubt changes the outcome.">
+<title>Reasonable Doubt</title>
+<meta name="description" content="Reasonable Doubt is an open spec for business policies AI agents can be held to: calibrated judgment, cost-priced thresholds, and escalation only when doubt changes the outcome.">
+<link rel="alternate" type="text/markdown" href="v0.1/spec.md" title="Reasonable Doubt v0.1 (Markdown)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a technical standard a controller and an engineer both trust
-   IDEA an auditor's working paper crossed with an RFC: ruled, exact, versioned
-   PICTURE the live threshold band: owner costs set the lines, model confidence moves the pin, the outcome resolves
-   COLOUR oxford blue #0b1f4b band, white panels, magenta #e0115f marks the one question a person is asked
-   TYPE Red Hat Display 700 + Red Hat Text, Red Hat Mono for code
-   LAYOUT laptop: title across the top of the band, explorer full width beneath; phone: title, band, controls, result */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#101826,#e8ecf5);--muted:light-dark(#4f5c74,#a3aec6);--rule:light-dark(#dbe1ec,#1f2d52);--panel:light-dark(#f3f5fa,#0c1838);--band:light-dark(#0b1f4b,#0d1f4f);--onband:#ffffff;--onband2:#c3cde6;--accent:light-dark(#e0115f,#ff4f8e);--yes:#cfe0ff;--no:#8e9bb8;--code:light-dark(#f3f5fa,#0a1532)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-underline-offset:3px}
-h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
-h3{font-size:19px;margin:26px 0 8px}
-p{margin:0 0 14px}
-code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
-code{overflow-wrap:anywhere}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.top{background:var(--band);color:var(--onband)}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px max(5vw,16px);background:var(--band);color:var(--onband);border-bottom:1px solid #ffffff22}
-nav .mark{font-family:"Red Hat Display";font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
-nav .mark span{font:500 13px "Red Hat Text";color:var(--onband2);border:1px solid #ffffff44;border-radius:99px;padding:2px 9px}
-nav a{text-decoration:none;color:var(--onband2);font-size:15px}
-nav a:hover{color:#fff}
-.lede{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:28px}
-.lede p{color:var(--onband2);font-size:18px;margin:0}
-.status{color:var(--onband2);font-size:14px;margin-top:14px}
-.status a{color:#fff}
-.explorer{background:var(--bg);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px 36px;box-shadow:0 1px 0 #ffffff22}
-.ctl label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
-.ctl .hint{color:var(--muted);font-weight:400}
-.money{display:flex;align-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
-.money span{padding-left:12px;color:var(--muted)}
-.money input{border:0;background:transparent;color:var(--ink);font:16px "Red Hat Text";padding:10px 12px 10px 6px;width:100%;font-variant-numeric:tabular-nums}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.presets{display:flex;flex-wrap:wrap;gap:8px}
-.presets button,.copy{font:500 14px "Red Hat Text";min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
-.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.check{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:16px;min-height:44px}
-.check input{width:20px;height:20px;accent-color:var(--accent)}
-.scale{position:relative;height:150px;margin-top:6px}
-.track{position:absolute;left:0;right:0;top:46px;height:56px;border-radius:8px;overflow:hidden;display:flex}
-.z{height:100%;transition:width .25s}
-.zno{background:var(--no)}
-.zun{background:var(--accent)}
-.zyes{background:var(--yes)}
-.line{position:absolute;top:36px;height:76px;width:2px;background:var(--ink)}
-.lab{position:absolute;font-size:13px;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
-.lab.up{top:10px}.lab.dn{top:116px}
-.pin{position:absolute;top:40px;height:68px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px;box-shadow:0 0 0 3px var(--bg)}
-.ticks{position:absolute;left:0;right:0;top:104px;height:10px}
-.ticks i{position:absolute;width:1px;height:8px;background:var(--muted)}
-input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
-.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
-.prow b{font:700 22px "Red Hat Display";color:var(--ink);font-variant-numeric:tabular-nums}
-.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;margin-top:14px;border-top:1px solid var(--rule);padding-top:16px}
-.verdict{font:700 clamp(26px,3.2vw,36px)/1.05 "Red Hat Display";letter-spacing:-.02em}
-.verdict.ask{color:var(--accent)}
-.why{color:var(--muted);font-size:15px;margin-top:6px}
-.readings div,.costs div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:15px}
-.costs b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.costs .best{color:var(--accent);font-weight:700}
-.sample{color:var(--muted);font-size:13px;margin-top:10px}
-.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
-.toc .scroll{display:flex;gap:4px 22px;padding:12px max(5vw,16px);max-width:1240px;margin:0 auto;white-space:nowrap}
-.toc a{text-decoration:none;color:var(--muted);font-size:14.5px;flex:none}
-.toc a:hover{color:var(--ink)}
-@media(max-width:899px){.toc{position:static}}
-.scroll{overflow-x:auto}
-.spec{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-section.s{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:8px 48px;padding-block:40px;border-bottom:1px solid var(--rule)}
-section.s>header .num{color:var(--accent);font:700 15px "Red Hat Display";display:block;margin-bottom:6px}
-section.s>header .cm{display:inline-block;margin-top:12px;font-size:14px;color:var(--muted)}
-.body{max-width:760px}
-.body ul,.body ol{padding-left:22px;margin:0 0 14px}
-.body li{margin-bottom:6px}
-.must{font-weight:700;font-size:.92em;letter-spacing:.01em}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px}
-th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
-th{font-weight:700;font-size:14px;color:var(--muted)}
-td code{white-space:nowrap}
-.formula{background:var(--panel);border-left:4px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin:4px 0 18px;font-family:"Red Hat Mono";font-size:15px;line-height:1.9}
-.codebox{position:relative;margin:6px 0 18px}
-.codebox pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0;line-height:1.55;overflow-x:auto}
-.codebox .copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;font-size:13px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:8px 0 18px;padding:0;list-style:none;counter-reset:st}
-.steps li{background:var(--panel);border-radius:10px;padding:14px 16px;counter-increment:st;margin:0}
-.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--band);color:#fff;font:700 13px "Red Hat Display";margin-bottom:8px}
-.steps li.hot::before{background:var(--accent)}
-.steps b{display:block;margin-bottom:4px}
-.steps span{font-size:14.5px;color:var(--muted)}
-.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}
-.rel div{border-top:1px solid var(--rule);padding-top:10px}
-.rel a{font-weight:700}
-.rel p{font-size:15px;color:var(--muted);margin:4px 0 0}
-.conv{background:var(--panel);border-radius:8px;padding:12px 16px;font-size:15px}
-.body.wide{max-width:none}
-.arch{--gb:light-dark(#0b1f4b,#7f9be0);--edge:light-dark(#a9b5cc,#3d5084);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.6fr) minmax(0,1.7fr) minmax(0,.75fr) minmax(0,1fr);grid-template-areas:"agent c1 gate c2 sor" "agent c1 gate c3 eng" "agent c1 gate c4 rev" "own own own own own";gap:10px 8px;margin:8px 0 10px}
-.a-agent{grid-area:agent;align-self:center}.a-c1{grid-area:c1}.a-gate{grid-area:gate}.a-c2{grid-area:c2}.a-sor{grid-area:sor}.a-c3{grid-area:c3}.a-eng{grid-area:eng}.a-c4{grid-area:c4}.a-rev{grid-area:rev}.a-own{grid-area:own}
-.node{border:1.5px solid var(--edge);border-radius:10px;padding:12px 14px;background:var(--bg);align-self:center}
-.node b,.part b{display:block;font-size:15px}
-.node span,.part span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
-.conn{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);line-height:1.35}
-.conn .v{display:none}
-.a-gate{border:2px solid var(--gb);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.gt{background:var(--gb);color:var(--bg);font:700 15px "Red Hat Display";padding:8px 14px}
-.gin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;flex:1}
-.part{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:10px 12px}
-.a-own{background:var(--panel);border:1.5px dashed var(--edge);border-radius:10px;padding:12px 14px;margin-top:4px}
-.ot{font-weight:700;font-size:14px;margin-bottom:8px}
-.oin{display:flex;flex-wrap:wrap;gap:8px}
-.oin span{border:1.5px solid var(--edge);background:var(--bg);border-radius:8px;padding:6px 12px;font-size:14px}
-@media(max-width:760px){.arch{grid-template-columns:minmax(0,1fr);grid-template-areas:"agent" "c1" "gate" "c2" "sor" "c3" "eng" "c4" "rev" "own"}.conn .h{display:none}.conn .v{display:inline}.conn{padding:2px 0}}
-.fb{background:var(--band);color:var(--onband)}
-.fb .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:center}
-.fb p{color:var(--onband2)}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.cta a,.cta span{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none}
-.cta a{background:var(--accent);color:#fff}
-.cta a.ghost{background:transparent;border:1px solid #ffffff77;color:#fff}
-.cta span{border:1px solid #ffffff55;color:var(--onband2);font-weight:500}
-footer{padding:22px max(5vw,16px);color:var(--muted);font-size:14px;border-top:1px solid var(--rule)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}.explorer{grid-template-columns:minmax(0,1fr)}section.s{grid-template-columns:minmax(0,1fr)}.fb .grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}nav a.hide{display:none}table{font-size:13.5px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:500}td code{white-space:normal}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.z{transition:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
-<nav aria-label="Main">
-  <a class="mark" href="#top">Reasonable Doubt <span>v0.1 draft</span></a>
-  <a href="#explorer" class="hide">Explorer</a>
-  <a href="#spec">Spec</a>
-  <a href="#example" class="hide">Example</a>
-  <a href="#feedback">Feedback</a>
-  <a href="https://github.com/reasonabledoubt-dev/spec" class="hide">GitHub</a>
+<nav class="top" aria-label="Main">
+  <a class="mark" href="./">Reasonable Doubt <span class="ver">v0.1 draft</span></a>
+  <a href="v0.1/">Spec</a>
+  <a href="#playground" class="hide">Playground</a>
+  <a href="#owners" class="hide">For policy owners</a>
+  <a href="https://github.com/reasonabledoubt-dev/spec">GitHub</a>
 </nav>
 
-<header class="top band" id="top">
+<header class="band dark">
   <div class="wrap">
-    <div class="lede">
+    <div class="hero">
       <div>
         <h1>Business policy that AI agents can be held to</h1>
-        <p class="status">Draft v0.1, published 26 November 2026. Edited by <a href="https://www.linkedin.com/in/velmurugankandasamy">Velmurugan Kandasamy</a>. Licensed CC BY 4.0.</p>
+        <p class="sub">An open spec for the judgment calls inside business policy. Facts come from systems of record, one scoped question goes to a model, and the owner's costs decide when to act, refuse, or ask a person one question.</p>
+        <div class="ctas">
+          <a class="btn primary" href="v0.1/">Read the spec</a>
+          <a class="btn ghost" href="#playground">Try the playground</a>
+          <a class="btn ghost" href="https://github.com/reasonabledoubt-dev/spec">GitHub</a>
+        </div>
+        <div class="curl"><span><b>$</b> curl https://reasonabledoubt.dev/v0.1/spec.md</span><button class="mini" type="button" data-copy="curl https://reasonabledoubt.dev/v0.1/spec.md">Copy</button></div>
       </div>
-      <p>Reasonable Doubt is an open spec for the judgment calls inside business policy. Hard facts come from systems of record, one scoped question goes to a model, and the costs a policy owner sets decide when to act, refuse, or ask a person one specific question. A person is asked only when doubt would change the outcome.</p>
+
+      <div class="code" id="hero-code">
+        <div class="tabs" role="tablist" aria-label="Example files">
+          <button role="tab" id="t-pred" aria-controls="p-pred" aria-selected="true">predicate.yaml</button>
+          <button role="tab" id="t-pol" aria-controls="p-pol" aria-selected="false" tabindex="-1">policy.cedar</button>
+          <button role="tab" id="t-dec" aria-controls="p-dec" aria-selected="false" tabindex="-1">decision.json</button>
+        </div>
+<pre role="tabpanel" id="p-pred" aria-labelledby="t-pred"><code><span class="hk">id</span>: invoice_matches_po
+<span class="hk">question</span>: <span class="hs">"Does the invoice describe the work in the PO?"</span>
+<span class="hk">inputs</span>: [invoice_line, po_description]  <span class="hc"># all the model sees</span>
+<span class="hk">engine</span>: decision_model
+<span class="hk">model_version</span>: <span class="hs">"jev-1.13"</span>                <span class="hc"># pinned</span>
+<span class="hk">costs</span>:
+  <span class="hk">false_yes</span>: <span class="hn">4800</span>   <span class="hc"># paying a mismatched invoice</span>
+  <span class="hk">false_no</span>: <span class="hn">150</span>     <span class="hc"># holding a valid one</span>
+  <span class="hk">review</span>: <span class="hn">25</span>       <span class="hc"># one person, one question</span>
+<span class="hc"># derived: yes at p ≥ 0.995, no at p ≤ 0.167</span></code></pre>
+<pre role="tabpanel" id="p-pol" aria-labelledby="t-pol" hidden><code><span class="hk">permit</span> (principal, action == Action::<span class="hs">"pay_invoice"</span>, resource)
+<span class="hk">when</span> {
+  context.amount_within_po &amp;&amp;          <span class="hc">// ERP</span>
+  !context.vendor_on_hold &amp;&amp;           <span class="hc">// ERP</span>
+  context.semantic.invoice_matches_po  <span class="hc">// judgment</span>
+};
+
+<span class="hk">forbid</span> (principal, action == Action::<span class="hs">"pay_invoice"</span>, resource)
+<span class="hk">when</span> { context.bank_changed_last_30_days };</code></pre>
+<pre role="tabpanel" id="p-dec" aria-labelledby="t-dec" hidden><code>{
+  <span class="hk">"predicate"</span>: <span class="hs">"invoice_matches_po"</span>,
+  <span class="hk">"p"</span>: <span class="hn">0.87</span>,
+  <span class="hk">"band"</span>: <span class="hs">"unsure"</span>,
+  <span class="hk">"readings"</span>: { <span class="hk">"yes"</span>: <span class="hs">"permit"</span>, <span class="hk">"no"</span>: <span class="hs">"deny"</span> },
+  <span class="hk">"outcome"</span>: <span class="hs">"indeterminate"</span>,
+  <span class="hk">"ask"</span>: <span class="hs">"invoice_matches_po"</span>,
+  <span class="hk">"record_hash"</span>: <span class="hs">"sha256:…"</span>
+}</code></pre>
+        <div class="bar"><span>examples/invoice · sample values</span><button class="mini" type="button" id="copy-hero">Copy</button></div>
+      </div>
     </div>
 
-    <div class="explorer" id="explorer" aria-label="Threshold explorer">
+    <div class="claims">
+      <div><b>Costs, not magic numbers</b><p>The owner states what a wrong yes, a wrong no and a review cost. Thresholds follow, then get qualified on labeled data.</p></div>
+      <div><b>Doubt escalates only when it matters</b><p>Unsure facts are tried both ways. If the outcome is the same, no one is asked. If not, a person answers one question.</p></div>
+      <div><b>Every decision replays</b><p>Judgments are recorded as facts before the policy runs, so one hash-chained record reproduces the outcome exactly.</p></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="playground" aria-label="Playground">
+  <div class="wrap">
+    <h2>Playground</h2>
+    <p class="hint" style="max-width:720px">Set the owner's costs and drag the model's confidence. The gate derives the thresholds, tries both readings against the sample policy, and decides.</p>
+    <div class="play">
       <div class="ctl">
         <div class="presets" role="group" aria-label="Presets">
           <button type="button" data-p="0" aria-pressed="true">$48K invoice</button>
           <button type="button" data-p="1" aria-pressed="false">Small refund</button>
           <button type="button" data-p="2" aria-pressed="false">Wire transfer</button>
         </div>
-        <label for="fy">Cost of a wrong yes <span class="hint">acting when it should not</span></label>
+        <label for="fy">Cost of a wrong yes <span class="hint">acting when it shouldn't</span></label>
         <div class="money"><span>$</span><input id="fy" type="number" min="1" step="1" inputmode="decimal"></div>
         <label for="fn">Cost of a wrong no <span class="hint">refusing a valid action</span></label>
         <div class="money"><span>$</span><input id="fn" type="number" min="1" step="1" inputmode="decimal"></div>
@@ -177,278 +100,68 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <div class="money"><span>$</span><input id="rv" type="number" min="0" step="1" inputmode="decimal"></div>
         <label class="check"><input id="bank" type="checkbox"> Bank details changed in the last 30 days</label>
       </div>
-
       <div>
         <div class="prow"><span>Model's confidence that the answer is yes</span><b id="pv">0.870</b></div>
         <input id="p" type="range" min="-7" max="7" step="0.01" aria-label="Model confidence">
         <div class="scale" aria-hidden="true">
           <div class="track"><div class="z zno" id="zno"></div><div class="z zun" id="zun"></div><div class="z zyes" id="zyes"></div></div>
-          <div class="ticks" id="ticks"></div>
           <div class="line" id="lno"></div><div class="lab dn" id="tno"></div>
           <div class="line" id="lyes"></div><div class="lab up" id="tyes"></div>
           <div class="pin" id="pin"></div>
         </div>
-        <div class="result" aria-live="polite">
-          <div>
-            <div class="verdict" id="verdict">Ask one question</div>
-            <div class="why" id="why"></div>
-          </div>
-          <div>
-            <div class="readings" id="readings"></div>
-            <div class="costs" id="costs"></div>
-          </div>
+        <div aria-live="polite"><div class="verdict" id="verdict">Ask one question</div><div class="why" id="why"></div></div>
+        <div class="code">
+          <div class="tabs"><button aria-selected="true" tabindex="-1">gate decision</button></div>
+          <pre><code id="json"></code></pre>
+          <div class="bar"><span>The gate's record, not what the agent sees</span><button class="mini" type="button" id="copy-json">Copy</button></div>
         </div>
-        <p class="sample">Sample values. The scale is stretched near 0 and 1, where these decisions are made. Policy shown: pay if the amount is within the PO, the vendor is not on hold and the invoice matches the PO; never pay after a recent bank change.</p>
+        <p class="sample" style="margin-top:10px">Sample values. The scale is stretched near 0 and 1, where these decisions are made.</p>
       </div>
     </div>
   </div>
-</header>
+</section>
 
-<div class="toc"><div class="scroll" role="navigation" aria-label="Sections">
-  <a href="#scope">1 Scope</a><a href="#terms">2 Terms</a><a href="#architecture">3 Architecture</a><a href="#predicates">4 Predicates</a><a href="#thresholds">5 Thresholds</a><a href="#resolution">6 Resolution</a><a href="#escalation">7 Escalation</a><a href="#evidence">8 Evidence</a><a href="#conformance">9 Conformance</a><a href="#security">10 Security</a><a href="#example">11 Example</a><a href="#issues">12 Open issues</a><a href="#related">13 Related work</a>
-</div></div>
-
-<main class="band" id="spec"><div class="wrap spec">
-
-<section class="s" id="scope"><header><span class="num">1</span><h2>Scope</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%201%20Scope%3A%20&amp;section=1%20Scope">Comment on this section</a></header><div class="body">
-<p>Policy engines such as Cedar and OPA check amounts, dates and roles well, but they cannot answer a question that needs judgment, such as "does this invoice describe the work in the purchase order?" Decision models can answer that question with a probability, then stop: thresholds, escalation and audit are left to each customer. Teams fill the gap with untested glue that the policy owner cannot read.</p>
-<p>This spec defines the missing layer: how a judgment call is declared, how its answer becomes a fact, when a person must be asked, and what is recorded so any decision can be replayed.</p>
-<p><b>In scope:</b> semantic predicates, cost-priced thresholds, qualification, resolution of uncertain facts, escalation, the evidence record and conformance.</p>
-<p><b>Not in scope:</b> the rule language (use Cedar, OPA or similar), the model or vendor that answers predicates, agent identity, and turning policy documents into rules automatically. Reasonable Doubt sits beside a policy engine; it does not replace one.</p>
-</div></section>
-
-<section class="s" id="terms"><header><span class="num">2</span><h2>Terms</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%202%20Terms%3A%20&amp;section=2%20Terms">Comment on this section</a></header><div class="body">
-<p class="conv"><b>Conventions.</b> The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" in this document are to be interpreted as described in BCP 14 (<a href="https://www.rfc-editor.org/rfc/rfc2119">RFC 2119</a>, <a href="https://www.rfc-editor.org/rfc/rfc8174">RFC 8174</a>) when, and only when, they appear in all capitals, as shown here.</p>
-<table class="stack"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><b>Owner</b></td><td>The person accountable for a policy, typically a controller or a finance, legal or risk lead. The owner sets costs; engineers do not.</td></tr>
-<tr><td><b>Gate</b></td><td>The enforcement point in front of a system of record, such as a payments, ERP or HR API. Every agent passes through it, whoever built the agent. An implementation that conforms to this spec is a Reasonable Doubt gate.</td></tr>
-<tr><td><b>Predicate</b></td><td>One yes/no question that needs judgment, with declared inputs, an engine, a pinned model version and costs.</td></tr>
-<tr><td><b>Engine</b></td><td>Anything that answers a predicate with a probability <code>p</code> that the answer is yes: a decision model, a classifier or an LLM behind an adapter.</td></tr>
-<tr><td><b>Band</b></td><td>The value a predicate's answer becomes: <code>yes</code>, <code>no</code> or <code>unsure</code>.</td></tr>
-<tr><td><b>Fact</b></td><td>A yes/no value the policy reads. Facts come from systems of record, from predicate bands, or from a reviewer's answer. Nothing the agent says is a fact.</td></tr>
-<tr><td><b>Outcome</b></td><td><code>permit</code>, <code>deny</code> or <code>indeterminate</code>. Indeterminate means a person is asked.</td></tr>
-<tr><td><b>Evidence record</b></td><td>One append-only, hash-chained record per decision, sufficient to replay it.</td></tr>
-</tbody></table>
-</div></section>
-
-<section class="s" id="architecture"><header><span class="num">3</span><h2>Reference architecture</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%203%20Reference%20architecture%3A%20&amp;section=3%20Reference%20architecture">Comment on this section</a></header><div class="body wide">
-<p>The gate sits in front of the system of record, so every agent passes through it, whoever built the agent. The owner configures it offline; nothing the agent says is treated as a fact.</p>
-<div class="arch" role="img" aria-label="An agent proposes an action to the gate. The gate holds predicates, an engine adapter, a resolver and an evidence log. It reads facts from the system of record and performs permitted actions there, asks an engine one scoped question, and asks a reviewer one question when doubt changes the outcome. The owner sets the predicate spec, the policy, and costs and calibration offline.">
-  <div class="a-agent node"><b>Agent</b><span>Any vendor or in‑house</span></div>
-  <div class="a-c1 conn"><span class="h">proposes action →</span><span class="v">↓ proposes action</span></div>
-  <div class="a-gate">
-    <div class="gt">Reasonable Doubt gate</div>
-    <div class="gin">
-      <div class="part"><b>Predicates</b><span>Scoped inputs, pinned model</span></div>
-      <div class="part"><b>Engine adapter</b><span>Any engine, one shape of answer</span></div>
-      <div class="part"><b>Resolver</b><span>Bands, then both readings</span></div>
-      <div class="part"><b>Evidence log</b><span>Chained and replayable</span></div>
+<section class="band" id="owners" aria-label="For policy owners" style="background:var(--panel)">
+  <div class="wrap owners">
+    <div>
+      <h2>For policy owners</h2>
+      <p>If you own a payment, approval or refund policy, Reasonable Doubt is how agents from any vendor get held to it, with you in control of the risk.</p>
+      <div class="ctas"><a class="btn outline" href="https://www.linkedin.com/in/velmurugankandasamy">Talk to the editor</a></div>
+    </div>
+    <div class="olist">
+      <div><b>You set the risk in dollars</b><p>State what a wrong payment, a wrongly held payment and a review cost. The rules for when to act follow from that.</p></div>
+      <div><b>The model answers one narrow question</b><p>Such as whether an invoice matches its purchase order. It never sees more than the fields you allow.</p></div>
+      <div><b>Your team is asked only when it matters</b><p>With one specific question and both texts side by side, not the whole case again.</p></div>
+      <div><b>Every decision stands up to audit</b><p>Each one leaves a record that replays to the same result, with the policy and model versions it used.</p></div>
     </div>
   </div>
-  <div class="a-c2 conn"><span class="h">⇄ facts in, permitted action out</span><span class="v">↕ facts in, permitted action out</span></div>
-  <div class="a-sor node"><b>System of record</b><span>ERP, payments or HR API</span></div>
-  <div class="a-c3 conn"><span class="h">⇄ scoped question, p</span><span class="v">↕ scoped question, p</span></div>
-  <div class="a-eng node"><b>Engine</b><span>Decision model, classifier or LLM</span></div>
-  <div class="a-c4 conn"><span class="h">⇄ one question, answer</span><span class="v">↕ one question, answer</span></div>
-  <div class="a-rev node"><b>Reviewer</b><span>Only when doubt changes the outcome</span></div>
-  <div class="a-own">
-    <div class="ot">Set offline by the owner, then versioned</div>
-    <div class="oin"><span>Predicate spec</span><span>Policy in Cedar or OPA</span><span>Costs and calibration</span></div>
-  </div>
-</div>
-<p class="sample">Roles, not products: any vendor's agent, engine or system of record can fill each box.</p>
-</div></section>
-
-<section class="s" id="predicates"><header><span class="num">4</span><h2>Predicates</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%204%20Predicates%3A%20&amp;section=4%20Predicates">Comment on this section</a></header><div class="body">
-<p>A predicate is the only place judgment enters a decision. It is short enough for the owner to read and sign off.</p>
-<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>predicates:
-  - id: invoice_matches_po
-    owner: "Controller, Accounts Payable"
-    question: "Does the invoice describe the work in the purchase order?"
-    options:
-      yes: "The invoice line describes the same goods or services as the PO."
-      no: "The invoice describes different, extra, or unrelated work."
-    inputs: [invoice_line, po_description]   # the engine sees only these
-    engine: decision_model
-    model_version: "jev-1.13"                 # pinned; "latest" is rejected
-    costs:
-      false_yes: 4800   # expected loss when a mismatched invoice is paid
-      false_no: 150     # late fee and vendor friction when a valid one is held
-      review: 25        # one reviewer answering one question
-    segments: [vendor_category, language]</code></pre></div>
-<ul>
-<li>A predicate <span class="must">MUST</span> ask exactly one yes/no question, with the meaning of each answer written out.</li>
-<li>It <span class="must">MUST</span> declare its <code>inputs</code>. The gate <span class="must">MUST</span> pass the engine only those fields, taken from the request or systems of record.</li>
-<li>It <span class="must">MUST</span> pin <code>model_version</code>. A floating version such as <code>latest</code> <span class="must">MUST</span> be rejected.</li>
-<li>It <span class="must">MUST</span> state <code>false_yes</code>, <code>false_no</code> and <code>review</code> costs in one currency, set by the owner.</li>
-<li>Any change to the question, options, inputs, engine, model version or costs <span class="must">MUST</span> produce a new predicate fingerprint, recorded in every evidence record that uses it.</li>
-<li>It <span class="must">SHOULD</span> declare <code>segments</code>: the fields across which accuracy is checked separately (section 5).</li>
-</ul>
-</div></section>
-
-<section class="s" id="thresholds"><header><span class="num">5</span><h2>Thresholds</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%205%20Thresholds%3A%20&amp;section=5%20Thresholds">Comment on this section</a></header><div class="body">
-<p>Thresholds are not tuned by hand. They follow from the owner's costs, by choosing the action with the lowest expected cost: acting costs <code>(1 − p) × false_yes</code>, refusing costs <code>p × false_no</code>, and asking costs <code>review</code>.</p>
-<div class="formula">yes when p ≥ 1 − review / false_yes<br>no &nbsp;when p ≤ review / false_no<br>otherwise unsure</div>
-<p>For the sample invoice predicate this gives yes at <code>p ≥ 0.995</code> and no at <code>p ≤ 0.17</code>. Money leaving the company makes the yes line strict; a cheap review widens the unsure band.</p>
-<p>When review is expensive relative to the other costs, the two lines cross and there is no unsure band. The implementation <span class="must">MUST</span> then use the single line <code>p ≥ false_yes / (false_yes + false_no)</code> for yes, and no otherwise. The "Small refund" preset in the explorer shows this case.</p>
-<h3>Qualification</h3>
-<ul>
-<li>The formula assumes <code>p</code> is calibrated. Before a predicate decides without review, its thresholds <span class="must">MUST</span> be checked on labeled history, separately for each declared segment.</li>
-<li>A segment qualifies when the upper confidence bound on its observed false-yes rate, at the confidence the owner declares (95% by default), is no higher than the rate the costs imply. The same applies to false-no.</li>
-<li>A segment that fails, or has too few labels, <span class="must">MUST</span> treat every answer as <code>unsure</code> until it qualifies.</li>
-<li>Changing <code>model_version</code> <span class="must">MUST</span> trigger requalification before the new version decides.</li>
-<li>Implementations <span class="must">SHOULD</span> send a random sample of auto-decided cases to review. Without it, only escalated cases are ever labeled, and drift in auto-decisions stays invisible.</li>
-</ul>
-</div></section>
-
-<section class="s" id="resolution"><header><span class="num">6</span><h2>Resolution</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%206%20Resolution%3A%20&amp;section=6%20Resolution">Comment on this section</a></header><div class="body">
-<p>The policy itself stays an ordinary Cedar or OPA policy over plain yes/no facts. Judgment is recorded as facts before the policy runs, so the policy is a pure function and every decision can be replayed exactly.</p>
-<ol>
-<li>The gate builds deterministic facts from systems of record. It <span class="must">MUST NOT</span> treat anything the agent says as a fact.</li>
-<li>For each predicate the policy references, the gate asks the engine and turns <code>p</code> into a band using the predicate's thresholds and qualification state.</li>
-<li>An engine error, timeout or malformed answer <span class="must">MUST</span> become <code>unsure</code>. It <span class="must">MUST NOT</span> become <code>yes</code>.</li>
-<li>The resolver evaluates the policy under every combination of values for the unsure facts.</li>
-<li>If every combination gives the same outcome, that is the outcome, and no person is asked.</li>
-<li>If the combinations differ, the outcome is <code>indeterminate</code>. The gate escalates the unsure predicates whose value changes the outcome, and only those.</li>
-</ol>
-<p>With <code>k</code> unsure facts the resolver runs at most <code>2^k</code> evaluations. Implementations <span class="must">MAY</span> cap <code>k</code>; beyond the cap the outcome <span class="must">MUST</span> be <code>indeterminate</code>.</p>
-<p>When the outcome is <code>deny</code>, the gate <span class="must">SHOULD</span> return reason codes and the predicate ids involved, so the agent can stop or change course. It <span class="must">SHOULD NOT</span> return probabilities or thresholds, which would let an agent probe the lines.</p>
-</div></section>
-
-<section class="s" id="escalation"><header><span class="num">7</span><h2>Escalation</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%207%20Escalation%3A%20&amp;section=7%20Escalation">Comment on this section</a></header><div class="body">
-<p>A reviewer answers one question, not the whole case.</p>
-<ul>
-<li>The reviewer <span class="must">MUST</span> receive the predicate's question, its options, the declared inputs side by side and the model's <code>p</code>, and nothing the agent wrote beyond those inputs.</li>
-<li>The answer <span class="must">MUST</span> be recorded as a fact with the reviewer's identity and time, then the policy <span class="must">MUST</span> be evaluated again with it.</li>
-<li>Each escalation <span class="must">MUST</span> have a deadline set by the owner. An unanswered escalation <span class="must">MUST</span> resolve to <code>deny</code> or a held state, never to <code>permit</code>.</li>
-<li>Reviewer answers <span class="must">SHOULD</span> become labeled examples for the next qualification run.</li>
-<li>Implementations <span class="must">SHOULD</span> track reviewers' agreement with later audits, so a reviewer who approves everything shows up.</li>
-</ul>
-</div></section>
-
-<section class="s" id="evidence"><header><span class="num">8</span><h2>Evidence record</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%208%20Evidence%20record%3A%20&amp;section=8%20Evidence%20record">Comment on this section</a></header><div class="body">
-<p>Each decision writes one record. Records are append-only and chained: each holds the hash of the one before it.</p>
-<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>{
-  "spec": "reasonabledoubt.dev/v0.1",
-  "decision_id": "dec_01JDX8K2",
-  "time": "2026-11-26T15:04:11Z",
-  "action": "pay_invoice",
-  "policy": { "id": "ap-payments", "version": "2026-11-20.3", "hash": "sha256:4be1…" },
-  "facts": {
-    "amount_within_po": { "value": true,  "source": "erp" },
-    "vendor_on_hold":    { "value": false, "source": "erp" },
-    "bank_changed_last_30_days": { "value": false, "source": "erp" }
-  },
-  "predicates": [{
-    "id": "invoice_matches_po", "fingerprint": "sha256:91c0…",
-    "engine": "decision_model", "model_version": "jev-1.13",
-    "inputs_hash": "sha256:7a2d…", "p": 0.87,
-    "thresholds": { "yes": 0.995, "no": 0.167 }, "segment": "it_services/en",
-    "band": "unsure"
-  }],
-  "readings": [
-    { "assume": { "invoice_matches_po": true },  "outcome": "permit" },
-    { "assume": { "invoice_matches_po": false }, "outcome": "deny" }
-  ],
-  "escalation": { "question": "invoice_matches_po", "reviewer": "ap.manager@example.com",
-                  "answer": "yes", "answered_at": "2026-11-26T15:31:40Z" },
-  "outcome": "permit",
-  "prev_hash": "sha256:e03f…",
-  "record_hash": "sha256:b58a…"
-}</code></pre></div>
-<ul>
-<li><code>record_hash</code> <span class="must">MUST</span> be the SHA-256 of the record without that field, serialized with <a href="https://www.rfc-editor.org/rfc/rfc8785">JSON Canonicalization (RFC 8785)</a>.</li>
-<li>Replaying a record <span class="must">MUST</span> reproduce its outcome from the recorded facts, bands and answers alone, with no engine call.</li>
-<li>Raw inputs <span class="must">MAY</span> be stored hashed only, to limit personal data in the log.</li>
-<li>Records <span class="must">SHOULD</span> be exportable to the <a href="https://datatracker.ietf.org/doc/html/draft-wang-jep-judgment-event-protocol-05">Judgment Event Protocol</a> format, so they fit existing decision logs.</li>
-</ul>
-</div></section>
-
-<section class="s" id="conformance"><header><span class="num">9</span><h2>Conformance</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%209%20Conformance%3A%20&amp;section=9%20Conformance">Comment on this section</a></header><div class="body">
-<table class="stack"><thead><tr><th>Level</th><th>An implementation must</th></tr></thead><tbody>
-<tr><td><b>Core</b></td><td>Validate predicates (section 4), derive thresholds from costs (section 5), resolve with fail-closed bands and both readings (section 6), and write replayable, chained evidence (section 8).</td></tr>
-<tr><td><b>Qualified</b></td><td>Everything in Core, plus per-segment qualification and requalification on model change, random audit sampling, and the full escalation rules in section 7.</td></tr>
-</tbody></table>
-<p>Only a Qualified implementation should be allowed to decide without review on actions that move money. A conformance test suite will accompany v0.2.</p>
-</div></section>
-
-<section class="s" id="security"><header><span class="num">10</span><h2>Security</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2010%20Security%3A%20&amp;section=10%20Security">Comment on this section</a></header><div class="body">
-<p>Calibration measures honest error. It does not stop an attacker. An invoice line can carry text written to steer the model toward yes.</p>
-<ul>
-<li>Scoped inputs limit what an attacker can reach, but the declared inputs themselves may be hostile. Every predicate that can lead to <code>permit</code> on a money-moving action <span class="must">SHOULD</span> have an adversarial test set, run at qualification.</li>
-<li>The strongest controls belong in deterministic rules. A <code>forbid</code> rule over system-of-record facts, such as a recent bank change, cannot be overturned by any model answer or reviewer.</li>
-<li>The gate is only effective if agents cannot reach the system of record around it. Deployment guidance will cover routing at the API gateway or the system of record itself.</li>
-</ul>
-</div></section>
-
-<section class="s" id="example"><header><span class="num">11</span><h2>Worked example</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2011%20Worked%20example%3A%20&amp;section=11%20Worked%20example">Comment on this section</a></header><div class="body">
-<p>An accounts payable agent wants to pay invoice INV-2291 from Northwind IT: $48,000 for "Q3 cloud migration support," against PO-881, which says "Q3 migration consulting."</p>
-<ol class="steps">
-<li><b>Agent proposes</b><span><code>pay_invoice</code> to the payments API. It never reaches the bank directly.</span></li>
-<li><b>Gate collects facts</b><span>From the ERP: $50,000 left on the PO, vendor not on hold, bank details unchanged.</span></li>
-<li><b>One predicate asked</b><span>The engine sees only the invoice line and PO description, and answers p = 0.87.</span></li>
-<li><b>Band: unsure</b><span>0.87 sits between the no line (0.17) and the strict yes line (0.995).</span></li>
-<li class="hot"><b>Readings differ</b><span>Matches: permit. Doesn't match: deny. So a person is asked one question.</span></li>
-<li><b>Reviewer answers</b><span>The AP manager sees both texts side by side and confirms they match. The payment runs, and one record captures it all.</span></li>
-</ol>
-<p>Change one fact and the same flow ends differently. With p = 0.998 it pays with no reviewer. With p = 0.10 it holds and tells the agent why. If the bank details changed last week, both readings deny, so no model answer or reviewer is needed. If the engine times out, a person is asked, never an automatic payment.</p>
-<p class="sample">All names and figures in this example are sample values.</p>
-</div></section>
-
-<section class="s" id="issues"><header><span class="num">12</span><h2>Open issues</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2012%20Open%20issues%3A%20&amp;section=12%20Open%20issues">Comment on this section</a></header><div class="body">
-<ul>
-<li><b>Cold start.</b> Proving a 0.5% false-yes rate with confidence takes hundreds of labeled cases per segment, and most segments start with none. What is the right bootstrap: review everything for a set period, borrow labels across similar segments, or something else?</li>
-<li><b>Several predicates at once.</b> Per-predicate thresholds ignore how errors combine. Should v0.2 add a joint risk budget per action?</li>
-<li><b>Policy authoring.</b> v0.1 assumes the owner writes predicates and rules with help. How far can drafts from policy documents go before an owner must review them?</li>
-<li><b>Routing.</b> What deployment patterns make it impossible for vendor agents to bypass the gate?</li>
-<li><b>Reviewer quality.</b> How should automation bias in reviewers be measured and corrected?</li>
-</ul>
-</div></section>
-
-<section class="s" id="related"><header><span class="num">13</span><h2>Related work</h2><a class="cm" href="https://github.com/reasonabledoubt-dev/spec/issues/new?template=question.yml&amp;title=%5BQuestion%5D%2013%20Related%20work%3A%20&amp;section=13%20Related%20work">Comment on this section</a></header><div class="body">
-<p>Reasonable Doubt builds on, and aims to work alongside, these efforts.</p>
-<div class="rel">
-<div><a href="https://arxiv.org/pdf/2610.00797">Sapien</a><p>A stateful policy engine for agents whose semantic predicates ask an LLM a scoped yes/no question and can only narrow what a policy permits.</p></div>
-<div><a href="https://arxiv.org/html/2602.16708">Policy compilation for agentic systems</a><p>Deterministic policy enforcement for agents, with semantic checks treated as plain yes/no.</p></div>
-<div><a href="https://arxiv.org/pdf/2604.08588v1">Cost-aware escalation</a><p>Argues agents must weigh calibrated confidence against error costs when deciding to escalate. Section 4 applies the same principle with owner-set costs.</p></div>
-<div><a href="https://datatracker.ietf.org/doc/html/draft-wang-jep-judgment-event-protocol-05">Judgment Event Protocol</a><p>An IETF draft log format for agent decisions. Evidence records should export to it.</p></div>
-<div><a href="https://agentpolicyspecification.github.io">Agent Policy Specification</a><p>A vendor-neutral interception layer between an agent and its model. Complementary: Reasonable Doubt sits at the system of record.</p></div>
-<div><a href="https://lib.rs/crates/assay-core">Assay</a><p>Policy-as-code for agent tool calls, with auditable decisions and replayable evidence, using deterministic gates.</p></div>
-<div><a href="https://www.cedarpolicy.com">Cedar</a> and <a href="https://www.openpolicyagent.org">OPA</a><p>The policy languages Reasonable Doubt expects rules to be written in.</p></div>
-<div><a href="https://docs.rs/crate/agent_control_specification_core/latest">Agent Control Specification</a><p>A deterministic, fail-closed policy decision runtime in Microsoft's Agent Governance Toolkit.</p></div>
-</div>
-</div></section>
-
-</div></main>
-
-<section class="fb band" id="feedback"><div class="wrap grid">
-  <div>
-    <h2>Help shape v0.2</h2>
-    <p>This is a first draft, and it gets better when people who run payments, approvals and agent platforms try to break it. Tell us where it is wrong, unclear or unworkable for your setup, and which decision you would try it on first.</p>
-  </div>
-  <div class="cta">
-    <a href="https://www.linkedin.com/in/velmurugankandasamy">Message the editor on LinkedIn</a>
-    <a class="ghost" href="https://github.com/reasonabledoubt-dev/spec/issues/new/choose">Open an issue on GitHub</a>
-  </div>
-</div></section>
+</section>
 
 <footer><div class="wrap">
-  <span>Reasonable Doubt v0.1, draft. Spec text CC BY 4.0, code samples Apache 2.0.</span>
-  <span><a href="https://github.com/reasonabledoubt-dev/spec">Source on GitHub</a></span>
+  <span>Reasonable Doubt <span class="mono">v0.1 draft</span>. Spec text CC BY 4.0, code Apache 2.0. Edited by <a href="https://www.linkedin.com/in/velmurugankandasamy">Velmurugan Kandasamy</a>.</span>
+  <span><a href="v0.1/">Spec</a> · <a href="v0.1/spec.md">Markdown</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/reasonabledoubt-dev/spec">GitHub</a></span>
 </div></footer>
 
 <script>
 {
-  const presets=[{fy:4800,fn:150,rv:25,p:0.87},{fy:40,fn:30,rv:25,p:0.62},{fy:50000,fn:500,rv:40,p:0.97}];
   const $=id=>document.getElementById(id);
+  const copy=(btn,text)=>{try{navigator.clipboard.writeText(text).then(()=>{const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400)},()=>{btn.textContent='Select to copy'})}catch(e){btn.textContent='Select to copy'}};
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b,b.dataset.copy)));
+  const tabs=[...document.querySelectorAll('#hero-code [role=tab]')];
+  const show=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on})};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>show(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];show(n);n.focus()}})});
+  $('copy-hero').addEventListener('click',e=>{const p=document.querySelector('#hero-code pre:not([hidden])');copy(e.currentTarget,p.textContent)});
+
+  const presets=[{fy:4800,fn:150,rv:25,p:0.87},{fy:40,fn:30,rv:25,p:0.62},{fy:50000,fn:500,rv:40,p:0.97}];
   const fy=$('fy'),fn=$('fn'),rv=$('rv'),pr=$('p'),bank=$('bank');
   const L=7,toX=p=>{const q=Math.min(Math.max(p,1e-6),1-1e-6);const l=Math.log(q/(1-q));return (Math.min(Math.max(l,-L),L)+L)/(2*L)*100};
   const toP=x=>1/(1+Math.exp(-x));
-  const fmtP=p=>p>=0.999?p.toFixed(4):p<=0.001?p.toFixed(4):p.toFixed(3);
-  const money=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
-  const ticks=[0.01,0.1,0.5,0.9,0.99,0.999];
-  $('ticks').innerHTML=ticks.map(t=>'<i style="left:'+toX(t)+'%"></i>').join('');
+  const r3=v=>Math.round(v*1000)/1000,r2=v=>Math.round(v*100)/100;
+  const fmtP=p=>(p>=0.999||p<=0.001)?p.toFixed(4):p.toFixed(3);
   const btns=[...document.querySelectorAll('.presets button')];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hl=json=>esc(json).replace(/(&quot;[^&]*?&quot;)(\s*:)/g,'<span class="hk">$1</span>$2').replace(/:\s(&quot;[^&]*?&quot;)/g,': <span class="hs">$1</span>').replace(/:\s(-?[\d.]+)/g,': <span class="hn">$1</span>');
+  let last='';
   const setPreset=i=>{const s=presets[i];fy.value=s.fy;fn.value=s.fn;rv.value=s.rv;pr.value=Math.log(s.p/(1-s.p)).toFixed(2);btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));draw()};
   const draw=()=>{
     const FY=Math.max(+fy.value||0,0.01),FN=Math.max(+fn.value||0,0.01),R=Math.max(+rv.value||0,0);
@@ -459,33 +172,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     const xl=toX(lo),xh=toX(hi);
     $('zno').style.width=xl+'%';$('zun').style.width=(xh-xl)+'%';$('zyes').style.width=(100-xh)+'%';
     $('lno').style.left=xl+'%';$('lyes').style.left=xh+'%';$('lno').style.display=single?'none':'block';
-    const place=(el,x,txt)=>{el.textContent=txt;el.style.left=x+'%';el.style.transform=x>70?'translateX(-100%)':x<30?'none':'translateX(-50%)'};
-    if(single){place($('tyes'),xh,'Decision line '+fmtP(hi));$('tno').textContent=''}
-    else{place($('tyes'),xh,'Yes line '+fmtP(hi));place($('tno'),xl,'No line '+fmtP(lo))}
+    const place=(el,x,t)=>{el.textContent=t;el.style.left=x+'%';el.style.transform=x>70?'translateX(-100%)':x<30?'none':'translateX(-50%)'};
+    if(single){place($('tyes'),xh,'decision line '+fmtP(hi));$('tno').textContent=''}
+    else{place($('tyes'),xh,'yes ≥ '+fmtP(hi));place($('tno'),xl,'no ≤ '+fmtP(lo))}
     $('pin').style.left=toX(p)+'%';$('pv').textContent=fmtP(p);
     const band=p>=hi?'yes':(!single&&p>lo)?'unsure':'no';
     const pol=m=>bank.checked?'deny':(m?'permit':'deny');
-    const reads=band==='unsure'?[[true,pol(true)],[false,pol(false)]]:[[band==='yes',pol(band==='yes')]];
-    const outs=[...new Set(reads.map(r=>r[1]))];
+    const readings=band==='unsure'?{yes:pol(true),no:pol(false)}:{[band]:pol(band==='yes')};
+    const outs=[...new Set(Object.values(readings))];
+    const outcome=outs.length>1?'indeterminate':outs[0];
     let v,why,cls='';
-    if(outs.length>1){v='Ask one question';cls='ask';why='The model is unsure, and the two readings disagree, so the AP manager answers whether the invoice matches the PO.'}
-    else if(outs[0]==='permit'){v='Pay';why=band==='yes'?'Confidence clears the yes line, so no person is needed.':'Pay'}
-    else{v=bank.checked?'Deny':'Hold';why=bank.checked?'A recent bank change forbids payment whatever the invoice says, so no model answer or reviewer can change it.':band==='no'?'Confidence is under the no line, so the agent is told the invoice does not match the PO.':'Below the decision line, so the payment is held.'}
-    if(bank.checked&&band==='unsure')why='The model is unsure, but both readings deny because of the recent bank change, so no reviewer is needed.';
+    if(outcome==='indeterminate'){v='Ask one question';cls='ask';why='Unsure, and the two readings disagree, so the AP manager confirms whether the invoice matches the PO.'}
+    else if(outcome==='permit'){v='Pay';why='Confidence clears the yes line, so no person is needed.'}
+    else if(bank.checked){v='Deny';why=band==='unsure'?'Unsure, but both readings deny because of the recent bank change, so no reviewer is needed.':'A recent bank change forbids payment, whatever the model or a reviewer says.'}
+    else{v='Hold';why=single?'Below the decision line, so the payment is held.':'Under the no line, so the agent is told the invoice does not match the PO.'}
     $('verdict').textContent=v;$('verdict').className='verdict '+cls;$('why').textContent=why;
-    const label={true:'If it matches',false:'If it does not match'};
-    $('readings').innerHTML=reads.map(r=>'<div><span>'+label[r[0]]+'</span><b>'+r[1]+'</b></div>').join('');
-    const c=[['Expected cost to act',(1-p)*FY],['Expected cost to refuse',p*FN],['Cost to ask',R]];
-    const min=Math.min(...c.map(x=>x[1]));
-    $('costs').innerHTML=c.map(x=>'<div><span>'+x[0]+'</span><b class="'+(x[1]===min?'best':'')+'">'+money(x[1])+'</b></div>').join('');
+    const rec={predicate:'invoice_matches_po',p:r3(p),thresholds:single?{decision_line:r3(hi)}:{yes:r3(hi),no:r3(lo)},band,readings,outcome};
+    if(outcome==='indeterminate')rec.ask='invoice_matches_po';
+    rec.expected_cost={act:r2((1-p)*FY),refuse:r2(p*FN),ask:r2(R)};
+    last=JSON.stringify(rec,null,2);
+    $('json').innerHTML=hl(last);
   };
   btns.forEach((b,i)=>b.addEventListener('click',()=>setPreset(i)));
   [fy,fn,rv].forEach(el=>el.addEventListener('input',()=>{btns.forEach(b=>b.setAttribute('aria-pressed','false'));draw()}));
   pr.addEventListener('input',draw);bank.addEventListener('change',draw);
-  document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
-    const t=b.nextElementSibling.textContent;
-    try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}
-  }));
+  $('copy-json').addEventListener('click',e=>copy(e.currentTarget,last));
   setPreset(0);
 }
 </script>

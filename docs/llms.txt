@@ -1,0 +1,21 @@
+# Reasonable Doubt
+
+> An open spec for business policies AI agents can be held to. Hard facts come from systems of record, one scoped yes/no question goes to a model, and costs the policy owner sets decide when to act, refuse, or ask a person one specific question. A person is asked only when doubt would change the outcome. An implementation that conforms is a Reasonable Doubt gate.
+
+Current version: v0.1 (Draft, 2026-11-26). Normative keywords follow BCP 14 (RFC 2119, RFC 8174).
+
+## Spec
+
+- [Reasonable Doubt v0.1 (Markdown)](https://reasonabledoubt.dev/v0.1/spec.md): the full spec text; the source of truth for implementers and AI tools
+- [Reasonable Doubt v0.1 (HTML)](https://reasonabledoubt.dev/v0.1/): the same spec as a web page
+
+## Examples
+
+- [Example predicate](https://github.com/reasonabledoubt-dev/spec/blob/main/examples/invoice/predicate.yaml): invoice_matches_po with costs and derived thresholds
+- [Example policy](https://github.com/reasonabledoubt-dev/spec/blob/main/examples/invoice/policy.cedar): Cedar permit and forbid rules over yes/no facts
+- [Example evidence record](https://github.com/reasonabledoubt-dev/spec/blob/main/examples/invoice/evidence-record.json): one hash-chained decision record
+
+## Project
+
+- [GitHub repository](https://github.com/reasonabledoubt-dev/spec): issues, discussions and changelog
+- [Contributing](https://github.com/reasonabledoubt-dev/spec/blob/main/CONTRIBUTING.md)
